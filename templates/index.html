@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Оценка рыночной цены недвижимости</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .field { margin-bottom: 10px; }
+        label { display: inline-block; width: 140px; }
+        input, select { padding: 4px; width: 200px; }
+        .error { color: red; margin-top: 10px; }
+        .result { margin-top: 20px; padding: 10px; border: 1px solid #ccc; }
+        .plots img { max-width: 100%; margin-top: 10px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Оценка рыночной цены недвижимости</h1>
+    <p>Введите параметры квартиры. Сервис рассчитает ориентировочную рыночную цену и подскажет, сильно ли отличается ваша цена от типичной по рынку.</p>
+
+    <form method="post">
+        <div class="field">
+            <label for="city">Город:</label>
+            <input
+                type="text"
+                id="city"
+                name="city"
+                value="{{ form_values.city }}"
+            >
+        </div>
+        <div class="field">
+            <label for="district">Район:</label>
+            <select id="district" name="district">
+                <option value="Center" {% if form_values.district == 'Center' %}selected{% endif %}>Center</option>
+                <option value="North" {% if form_values.district == 'North' %}selected{% endif %}>North</option>
+                <option value="South" {% if form_values.district == 'South' %}selected{% endif %}>South</option>
+                <option value="East" {% if form_values.district == 'East' %}selected{% endif %}>East</option>
+                <option value="West" {% if form_values.district == 'West' %}selected{% endif %}>West</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="rooms">Комнат:</label>
+            <input
+                type="number"
+                id="rooms"
+                name="rooms"
+                value="{{ form_values.rooms }}"
+            >
+        </div>
+        <div class="field">
+            <label for="area">Площадь (м²):</label>
+            <input
+                type="number"
+                id="area"
+                name="area"
+                value="{{ form_values.area }}"
+                step="1"
+                min="10"
+            >
+        </div>
+        <div class="field">
+            <label for="floor">Этаж:</label>
+            <input
+                type="number"
+                id="floor"
+                name="floor"
+                value="{{ form_values.floor }}"
+                min="1"
+                max="30"
+            >
+        </div>
+        <!-- Тип сделки убираем: теперь сервис работает только с арендой -->
+        <div class="field">
+            <label for="offered_price">Ваша цена (необязательно):</label>
+            <input
+                type="number"
+                id="offered_price"
+                name="offered_price"
+                value="{{ form_values.offered_price }}"
+                step="1000"
+                min="0"
+            >
+        </div>
+        <button type="submit">Рассчитать цену</button>
+    </form>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if prediction %}
+        <div class="result">
+            <h2>Результат</h2>
+            <p><strong>Оценочная цена:</strong> {{ prediction.predicted_price }} </p>
+            {% if prediction.offered_price is defined %}
+                <p><strong>Ваша цена:</strong> {{ prediction.offered_price }}</p>
+                <p><strong>Разница:</strong> {{ prediction.difference }} ({{ prediction.relative_diff_percent }} %)</p>
+                <p><strong>Комментарий:</strong> {{ prediction.comment }}</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="plots">
+        <h2>Немного статистики по данным</h2>
+        <p>Графики строятся на основе очищенных данных, на которых обучалась модель.</p>
+
+        <h3>Средняя цена по районам</h3>
+        <img src="{{ url_for('static', filename='plots/price_by_district.png') }}" alt="Средняя цена по районам">
+
+        <h3>Средняя цена в зависимости от числа комнат</h3>
+        <img src="{{ url_for('static', filename='plots/price_vs_area.png') }}" alt="Средняя цена по числу комнат">
+    </div>
+</div>
+</body>
+</html>
+
+

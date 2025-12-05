@@ -1,0 +1,17 @@
+{
+  "feature_columns": [
+    "rooms",
+    "area",
+    "floor",
+    "city_Moscow",
+    "district_Center",
+    "district_East",
+    "district_North",
+    "district_North-East",
+    "district_North-West",
+    "district_South",
+    "district_South-East",
+    "district_South-West",
+    "district_West"
+  ]
+}
